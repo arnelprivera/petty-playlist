@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petty Playlist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(15, 15, 35, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .playlist {
+            max-height: 500px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .playlist::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .playlist::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .playlist::-webkit-scrollbar-thumb {
+            background: rgba(138, 43, 226, 0.5);
+            border-radius: 10px;
+        }
+
+        .song-item {
+            background: linear-gradient(135deg, #6b2d8f 0%, #4a1f6b 100%);
+            margin-bottom: 12px;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .song-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+        }
+
+        .song-item.active {
+            background: linear-gradient(135deg, #8a2be2 0%, #6b2d8f 100%);
+            box-shadow: 0 5px 20px rgba(138, 43, 226, 0.6);
+        }
+
+        .song-item.playing::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: #fff;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .song-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            margin-right: 15px;
+            object-fit: cover;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .song-info {
+            flex: 1;
+        }
+
+        .song-title {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .song-artist {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+        }
+
+        .delete-btn {
+            background: rgba(255, 59, 48, 0.3);
+            border: none;
+            color: #fff;
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 18px;
+            margin-left: 10px;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 59, 48, 0.6);
+            transform: scale(1.1);
+        }
+
+        .controls {
+            background: rgba(20, 20, 40, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .progress-container {
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #8a2be2, #da70d6);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .control-buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .control-btn {
+            background: rgba(138, 43, 226, 0.3);
+            border: none;
+            color: #fff;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 20px;
+        }
+
+        .control-btn:hover {
+            background: rgba(138, 43, 226, 0.5);
+            transform: scale(1.1);
+        }
+
+        .control-btn.play-btn {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #8a2be2, #da70d6);
+            font-size: 24px;
+        }
+
+        .control-btn.play-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 5px 20px rgba(138, 43, 226, 0.6);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .add-music-btn, .clear-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            color: #fff;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .add-music-btn {
+            background: linear-gradient(135deg, #8a2be2, #6b2d8f);
+        }
+
+        .add-music-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #ff3b30, #c91a0e);
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 59, 48, 0.4);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .now-playing {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .now-playing-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            padding: 40px 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Petty Playlist</h1>
+        
+        <input type="file" id="fileInput" accept="audio/*" multiple>
+        
+        <div class="button-group">
+            <button class="add-music-btn" onclick="document.getElementById('fileInput').click()">
+                ➕ Add Music
+            </button>
+            <button class="clear-btn" onclick="clearAllMusic()">
+                🗑️ Clear All
+            </button>
+        </div>
+
+        <div class="playlist" id="playlist">
+            <div class="loading">Loading petty playlist...</div>
+        </div>
+
+        <div class="controls">
+            <div class="now-playing">
+                <div style="color: rgba(255, 255, 255, 0.6); font-size: 12px;">NOW PLAYING</div>
+                <div class="now-playing-title" id="nowPlayingTitle">Select a song</div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <div class="time-info">
+                    <span id="currentTime">0:00</span>
+                    <span id="duration">0:00</span>
+                </div>
+            </div>
+
+            <div class="control-buttons">
+                <button class="control-btn" id="prevBtn">⏮</button>
+                <button class="control-btn play-btn" id="playBtn">▶</button>
+                <button class="control-btn" id="nextBtn">⏭</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audioPlayer"></audio>
+
+    <script>
+        const audioPlayer = document.getElementById('audioPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progress = document.getElementById('progress');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        const playlistEl = document.getElementById('playlist');
+        const fileInput = document.getElementById('fileInput');
+        const nowPlayingTitle = document.getElementById('nowPlayingTitle');
+
+        let playlist = [];
+        let currentSongIndex = -1;
+        let db;
+
+        const musicEmojis = ['🎵', '🎶', '🎸', '🎹', '🎺', '🎷', '🥁', '🎤'];
+
+        // Initialize IndexedDB
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('MusicPlayerDB', 1);
+                
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                    db = request.result;
+                    resolve(db);
+                };
+                
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains('songs')) {
+                        db.createObjectStore('songs', { keyPath: 'id', autoIncrement: true });
+                    }
+                };
+            });
+        }
+
+        // Save song to IndexedDB
+        function saveSong(song) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['songs'], 'readwrite');
+                const store = transaction.objectStore('songs');
+                const request = store.add(song);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // Load all songs from IndexedDB
+        function loadSongs() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['songs'], 'readonly');
+                const store = transaction.objectStore('songs');
+                const request = store.getAll();
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // Delete song from IndexedDB
+        function deleteSong(id) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['songs'], 'readwrite');
+                const store = transaction.objectStore('songs');
+                const request = store.delete(id);
+                
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // Clear all songs from IndexedDB
+        function clearAllSongs() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['songs'], 'readwrite');
+                const store = transaction.objectStore('songs');
+                const request = store.clear();
+                
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // Initialize the app
+        async function init() {
+            try {
+                await initDB();
+                const songs = await loadSongs();
+                playlist = songs.map(song => ({
+                    ...song,
+                    url: URL.createObjectURL(song.blob)
+                }));
+                renderPlaylist();
+            } catch (error) {
+                console.error('Error initializing app:', error);
+                playlistEl.innerHTML = '<div class="empty-state">Error loading playlist</div>';
+            }
+        }
+
+        fileInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files);
+            
+            for (const file of files) {
+                try {
+                    const song = {
+                        title: file.name.replace(/\.[^/.]+$/, ''),
+                        artist: 'Local File',
+                        blob: file,
+                        emoji: musicEmojis[Math.floor(Math.random() * musicEmojis.length)]
+                    };
+                    
+                    const id = await saveSong(song);
+                    const url = URL.createObjectURL(file);
+                    playlist.push({ ...song, id, url });
+                } catch (error) {
+                    console.error('Error saving song:', error);
+                }
+            }
+            
+            renderPlaylist();
+            fileInput.value = '';
+        });
+
+        function renderPlaylist() {
+            if (playlist.length === 0) {
+                playlistEl.innerHTML = '<div class="empty-state">No music added yet.<br>Click "Add Music" to get started!</div>';
+                return;
+            }
+
+            playlistEl.innerHTML = '';
+            playlist.forEach((song, index) => {
+                const songItem = document.createElement('div');
+                songItem.className = 'song-item';
+                if (index === currentSongIndex) {
+                    songItem.classList.add('active');
+                    if (!audioPlayer.paused) {
+                        songItem.classList.add('playing');
+                    }
+                }
+                
+                songItem.innerHTML = `
+                    <div class="song-img">${song.emoji}</div>
+                    <div class="song-info">
+                        <div class="song-title">${song.title}</div>
+                        <div class="song-artist">${song.artist}</div>
+                    </div>
+                    <button class="delete-btn" onclick="event.stopPropagation(); removeSong(${index})">✕</button>
+                `;
+                
+                songItem.addEventListener('click', () => {
+                    playSong(index);
+                });
+                
+                playlistEl.appendChild(songItem);
+            });
+        }
+
+        async function removeSong(index) {
+            const song = playlist[index];
+            
+            if (index === currentSongIndex) {
+                audioPlayer.pause();
+                audioPlayer.src = '';
+                playBtn.textContent = '▶';
+                nowPlayingTitle.textContent = 'Select a song';
+                currentSongIndex = -1;
+            } else if (index < currentSongIndex) {
+                currentSongIndex--;
+            }
+            
+            try {
+                await deleteSong(song.id);
+                URL.revokeObjectURL(song.url);
+                playlist.splice(index, 1);
+                renderPlaylist();
+            } catch (error) {
+                console.error('Error removing song:', error);
+            }
+        }
+
+        async function clearAllMusic() {
+            if (!confirm('Are you sure you want to delete all songs?')) {
+                return;
+            }
+            
+            audioPlayer.pause();
+            audioPlayer.src = '';
+            playBtn.textContent = '▶';
+            nowPlayingTitle.textContent = 'Select a song';
+            currentSongIndex = -1;
+            
+            try {
+                await clearAllSongs();
+                playlist.forEach(song => URL.revokeObjectURL(song.url));
+                playlist = [];
+                renderPlaylist();
+            } catch (error) {
+                console.error('Error clearing playlist:', error);
+            }
+        }
+
+        function playSong(index) {
+            if (index < 0 || index >= playlist.length) return;
+            
+            currentSongIndex = index;
+            const song = playlist[index];
+            audioPlayer.src = song.url;
+            audioPlayer.play();
+            playBtn.textContent = '⏸';
+            nowPlayingTitle.textContent = song.title;
+            renderPlaylist();
+        }
+
+        playBtn.addEventListener('click', () => {
+            if (currentSongIndex === -1 && playlist.length > 0) {
+                playSong(0);
+            } else if (audioPlayer.paused) {
+                audioPlayer.play();
+                playBtn.textContent = '⏸';
+                renderPlaylist();
+            } else {
+                audioPlayer.pause();
+                playBtn.textContent = '▶';
+                renderPlaylist();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSongIndex > 0) {
+                playSong(currentSongIndex - 1);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSongIndex < playlist.length - 1) {
+                playSong(currentSongIndex + 1);
+            }
+        });
+
+        audioPlayer.addEventListener('timeupdate', () => {
+            const percent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+            progress.style.width = percent + '%';
+            currentTimeEl.textContent = formatTime(audioPlayer.currentTime);
+        });
+
+        audioPlayer.addEventListener('loadedmetadata', () => {
+            durationEl.textContent = formatTime(audioPlayer.duration);
+        });
+
+        audioPlayer.addEventListener('ended', () => {
+            if (currentSongIndex < playlist.length - 1) {
+                playSong(currentSongIndex + 1);
+            } else {
+                playBtn.textContent = '▶';
+                renderPlaylist();
+            }
+        });
+
+        progressBar.addEventListener('click', (e) => {
+            const rect = progressBar.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            audioPlayer.currentTime = percent * audioPlayer.duration;
+        });
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // Initialize the app when the page loads
+        init();
+    </script>
+</body>
+</html>
